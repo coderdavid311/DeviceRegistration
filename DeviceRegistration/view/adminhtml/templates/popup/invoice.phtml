@@ -1,0 +1,201 @@
+<div id="invoice-popup-modal" style="display: none;">
+    <div class="popup-overlay" onclick="closeInvoicePopup()"></div>
+    <div class="popup-content">
+        <div class="popup-header">
+            <h3 id="popup-title">Invoice Preview</h3>
+            <button type="button" class="close-popup" onclick="closeInvoicePopup()">&times;</button>
+        </div>
+        <div class="popup-body">
+            <img id="popup-invoice-image" src="" alt="Invoice" style="max-width: 100%; max-height: 80vh;" />
+            <div id="popup-non-image" style="display: none; text-align: center; padding: 40px;">
+                <p>This file type cannot be previewed. Please download the file to view it.</p>
+                <button type="button" class="action-download" onclick="downloadInvoice()">Download File</button>
+            </div>
+        </div>
+        <div class="popup-footer">
+            <button type="button" class="action-download" onclick="downloadInvoice()">Download</button>
+            <button type="button" class="action-close" onclick="closeInvoicePopup()">Close</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Global variables
+    var currentInvoiceUrl = '';
+    var currentDownloadUrl = '';
+
+    function openInvoicePopup(imageUrl, fileName) {
+        currentInvoiceUrl = imageUrl;
+        currentDownloadUrl = imageUrl; // For download
+
+        var fileExtension = fileName.split('.').pop().toLowerCase();
+        var isImage = ['jpg', 'jpeg', 'png', 'gif', 'webp'].includes(fileExtension);
+
+        var popup = document.getElementById('invoice-popup-modal');
+        var popupImage = document.getElementById('popup-invoice-image');
+        var nonImageDiv = document.getElementById('popup-non-image');
+        var popupTitle = document.getElementById('popup-title');
+
+        popupTitle.textContent = 'Invoice Preview - ' + fileName;
+
+        if (isImage) {
+            popupImage.src = imageUrl;
+            popupImage.style.display = 'block';
+            nonImageDiv.style.display = 'none';
+        } else {
+            popupImage.style.display = 'none';
+            nonImageDiv.style.display = 'block';
+        }
+
+        popup.style.display = 'block';
+        document.body.style.overflow = 'hidden';
+    }
+
+    function closeInvoicePopup() {
+        var popup = document.getElementById('invoice-popup-modal');
+        popup.style.display = 'none';
+        document.body.style.overflow = 'auto';
+    }
+
+    function downloadInvoice() {
+        if (currentDownloadUrl) {
+            window.open(currentDownloadUrl, '_blank');
+        }
+    }
+
+    // Close popup with ESC key
+    document.addEventListener('keydown', function(e) {
+        if (e.key === 'Escape') {
+            closeInvoicePopup();
+        }
+    });
+
+    // Close popup when clicking overlay
+    document.addEventListener('click', function(e) {
+        if (e.target.classList.contains('popup-overlay')) {
+            closeInvoicePopup();
+        }
+    });
+</script>
+
+<style>
+    #invoice-popup-modal {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0, 0, 0, 0.8);
+        z-index: 9999;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .popup-overlay {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+    }
+
+    .popup-content {
+        position: relative;
+        background: #fff;
+        border-radius: 8px;
+        max-width: 90%;
+        max-height: 90%;
+        width: auto;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+        display: flex;
+        flex-direction: column;
+    }
+
+    .popup-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 20px;
+        border-bottom: 1px solid #e3e3e3;
+        background: #f8f9fa;
+        border-radius: 8px 8px 0 0;
+    }
+
+    .popup-header h3 {
+        margin: 0;
+        color: #333;
+        font-size: 18px;
+    }
+
+    .close-popup {
+        background: none;
+        border: none;
+        font-size: 24px;
+        cursor: pointer;
+        color: #666;
+        padding: 0;
+        width: 30px;
+        height: 30px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .close-popup:hover {
+        color: #333;
+    }
+
+    .popup-body {
+        padding: 20px;
+        overflow: auto;
+        flex: 1;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .popup-footer {
+        padding: 20px;
+        border-top: 1px solid #e3e3e3;
+        text-align: right;
+        background: #f8f9fa;
+        border-radius: 0 0 8px 8px;
+    }
+
+    .popup-footer button {
+        margin-left: 10px;
+        padding: 8px 16px;
+        border: none;
+        border-radius: 4px;
+        cursor: pointer;
+        font-size: 14px;
+    }
+
+    .action-download {
+        background: #007bff;
+        color: white;
+    }
+
+    .action-download:hover {
+        background: #0056b3;
+    }
+
+    .action-close {
+        background: #6c757d;
+        color: white;
+    }
+
+    .action-close:hover {
+        background: #545b62;
+    }
+
+    .invoice-preview {
+        text-align: center;
+    }
+
+    .invoice-preview img:hover {
+        opacity: 0.8;
+        transition: opacity 0.3s ease;
+    }
+</style>

@@ -1,0 +1,203 @@
+<?php
+/** @var \Appseconnect\DeviceRegistration\Block\Device\Form $block */
+?>
+<div class="device-registration-form">
+
+    <form action="<?= $block->escapeUrl($block->getFormAction()) ?>" method="post" enctype="multipart/form-data" id="device-registration-form">
+        <fieldset class="fieldset">
+            <legend class="legend"><span><?= $block->escapeHtml(__('Device Details')) ?></span></legend><br>
+
+            <div class="field registration-type required">
+                <label for="registration_type" class="label">
+                    <span><?= $block->escapeHtml(__('Registration Type')) ?></span>
+                </label>
+                <div class="control">
+                    <select name="registration_type" id="registration_type" class="select" data-validate="{required:true}">
+                        <option value=""><?= $block->escapeHtml(__('Please Select')) ?></option>
+                        <?php foreach ($block->getRegistrationTypeOptions() as $value => $label): ?>
+                            <option value="<?= $block->escapeHtmlAttr($value) ?>">
+                                <?= $block->escapeHtml($label) ?>
+                            </option>
+                        <?php endforeach; ?>
+                    </select>
+                </div>
+            </div>
+
+            <div class="field device-serial-number required">
+                <label for="device_serial_number" class="label">
+                    <span><?= $block->escapeHtml(__('Device Serial Number')) ?></span>
+                </label>
+                <div class="control">
+                    <input type="text" name="device_serial_number" id="device_serial_number" value=""
+                           title="<?= $block->escapeHtmlAttr(__('Device Serial Number')) ?>"
+                           class="input-text" data-validate="{required:true}">
+                </div>
+            </div>
+
+            <div class="field model-number required">
+                <label for="model_number" class="label">
+                    <span><?= $block->escapeHtml(__('Model Number')) ?></span>
+                </label>
+                <div class="control">
+                    <input type="text" name="model_number" id="model_number" value=""
+                           title="<?= $block->escapeHtmlAttr(__('Model Number')) ?>"
+                           class="input-text" data-validate="{required:true}">
+                </div>
+            </div>
+
+            <div class="field product-description">
+                <label for="product_description" class="label">
+                    <span><?= $block->escapeHtml(__('Product Description')) ?></span>
+                </label>
+                <div class="control">
+                    <textarea name="product_description" id="product_description"
+                              title="<?= $block->escapeHtmlAttr(__('Product Description')) ?>"
+                              class="input-text" rows="5" cols="25"></textarea>
+                </div>
+            </div>
+
+            <div class="field product-invoice">
+                <label for="product_invoice" class="label">
+                    <span><?= $block->escapeHtml(__('Product Invoice')) ?></span>
+                </label>
+                <div class="control">
+                    <input type="file" name="product_invoice" id="product_invoice"
+                           title="<?= $block->escapeHtmlAttr(__('Product Invoice')) ?>"
+                           class="input-file" required>
+                    <div class="note">
+                        <?= $block->escapeHtml(__('Allowed file types: jpg, jpeg, png, gif, pdf, doc, docx')) ?>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Dynamic Fields based on Registration Type -->
+            <div id="end_patient_fields" class="dynamic-fields" style="display:none;">
+                <div class="field purchase-date required">
+                    <label for="purchase_date" class="label">
+                        <span><?= $block->escapeHtml(__('Purchase Date')) ?></span>
+                    </label>
+                    <div class="control">
+                        <input type="date" name="purchase_date" id="purchase_date" value=""
+                               title="<?= $block->escapeHtmlAttr(__('Purchase Date')) ?>"
+                               class="input-text">
+                    </div>
+                </div>
+            </div>
+
+            <div id="hospital_fields" class="dynamic-fields" style="display:none;">
+                <div class="field installation-date required">
+                    <label for="installation_date" class="label">
+                        <span><?= $block->escapeHtml(__('Installation Date')) ?></span>
+                    </label>
+                    <div class="control">
+                        <input type="date" name="installation_date" id="installation_date" value=""
+                               title="<?= $block->escapeHtmlAttr(__('Installation Date')) ?>"
+                               class="input-text">
+                    </div>
+                </div>
+            </div>
+
+            <div class="field warranty-years required">
+                <label for="warranty_years" class="label">
+                    <span><?= $block->escapeHtml(__('Year of Warranty')) ?></span>
+                </label>
+                <div class="control">
+                    <select name="warranty_years" id="warranty_years" class="select" data-validate="{required:true}">
+                        <option value=""><?= $block->escapeHtml(__('Please Select')) ?></option>
+                        <?php foreach ($block->getWarrantyYearsOptions() as $value => $label): ?>
+                            <option value="<?= $block->escapeHtmlAttr($value) ?>">
+                                <?= $block->escapeHtml($label) ?>
+                            </option>
+                        <?php endforeach; ?>
+                    </select>
+                </div>
+            </div>
+
+            <div class="field warranty-end-date">
+                <label for="warranty_end_date" class="label">
+                    <span><?= $block->escapeHtml(__('Warranty End Date')) ?></span>
+                </label>
+                <div class="control">
+                    <input type="text" name="warranty_end_date" id="warranty_end_date" value=""
+                           title="<?= $block->escapeHtmlAttr(__('Warranty End Date')) ?>"
+                           class="input-text" readonly="readonly">
+                </div>
+            </div>
+        </fieldset>
+
+        <div class="actions-toolbar">
+            <div class="primary">
+                <button type="submit" class="action submit primary" title="<?= $block->escapeHtmlAttr(__('Submit Registration')) ?>">
+                    <span><?= $block->escapeHtml(__('Submit Registration')) ?></span>
+                </button>
+            </div>
+        </div>
+    </form>
+</div>
+
+<script>
+    require(['jquery', 'mage/validation'], function($){
+        $(document).ready(function(){
+            $('#device-registration-form').validation();
+
+            // Handle registration type change
+            $('#registration_type').on('change', function(){
+                var selectedType = $(this).val();
+
+                // Hide all dynamic fields
+                $('.dynamic-fields').hide();
+                $('.dynamic-fields input').removeAttr('data-validate');
+
+                // Show relevant fields based on selection
+                if (selectedType === 'end_patient' || selectedType === 'dealer') {
+                    $('#end_patient_fields').show();
+                    $('#end_patient_fields input').attr('data-validate', '{required:true}');
+                } else if (selectedType === 'hospital') {
+                    $('#hospital_fields').show();
+                    $('#hospital_fields input').attr('data-validate', '{required:true}');
+                }
+
+                // Clear and hide warranty end date
+                $('#warranty_end_date').val('');
+            });
+
+            // Calculate warranty end date
+            function calculateWarrantyEndDate() {
+                var registrationType = $('#registration_type').val();
+                var warrantyYears = $('#warranty_years').val();
+                var startDate = '';
+
+                if (registrationType === 'end_patient' || registrationType === 'dealer') {
+                    startDate = $('#purchase_date').val();
+                } else if (registrationType === 'hospital') {
+                    startDate = $('#installation_date').val();
+                }
+
+                if (startDate && warrantyYears) {
+                    var startDateObj = new Date(startDate);
+                    var endDateObj = new Date(startDateObj);
+
+                    // Add warranty years
+                    endDateObj.setFullYear(startDateObj.getFullYear() + parseInt(warrantyYears));
+
+                    // Subtract one day
+                    endDateObj.setDate(endDateObj.getDate() - 1);
+
+                    // Format date as DD-MM-YYYY
+                    var day = String(endDateObj.getDate()).padStart(2, '0');
+                    var month = String(endDateObj.getMonth() + 1).padStart(2, '0');
+                    var year = endDateObj.getFullYear();
+                    var formattedDate = day + '-' + month + '-' + year;
+                    $('#warranty_end_date').val(formattedDate);
+                } else {
+                    $('#warranty_end_date').val('');
+                }
+            }
+
+            // Attach event listeners for date and warranty year changes
+            $('#purchase_date, #installation_date, #warranty_years').on('change', function(){
+                calculateWarrantyEndDate();
+            });
+        });
+    });
+</script>
